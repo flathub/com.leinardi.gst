@@ -1,47 +1,108 @@
 {
-  "app-id": "com.leinardi.gst",
-  "command": "gst",
-  "runtime": "org.gnome.Platform",
-  "runtime-version": "49",
-  "sdk": "org.gnome.Sdk",
-  "finish-args": [
-    "--share=ipc",
-    "--socket=fallback-x11",
-    "--socket=wayland",
-    "--device=dri",
-    "--share=network",
-    "--talk-name=org.freedesktop.Flatpak",
-    "--filesystem=/sys:ro",
-    "--env=PATH=/usr/bin:/bin:/usr/sbin:/sbin:/app/bin:/app/sbin"
-  ],
-  "cleanup": [
-    "*.la",
-    "*.a",
-    "/include",
-    "/lib/pkgconfig"
-  ],
-  "modules": [
-    "lm-sensors.json",
-    "libaio.json",
-    "libbsd.json",
-    "stress-ng.json",
-    "python3-setuptools.json",
-    "python3-python-dateutil.json",
-    "pypi-dependencies.json",
-    {
-      "name": "gst",
-      "buildsystem": "meson",
-      "config-opts": [
-        "--buildtype=release"
-      ],
-      "sources": [
+    "app-id": "com.leinardi.gst",
+    "runtime": "org.gnome.Platform",
+    "runtime-version": "51",
+    "sdk": "org.gnome.Sdk",
+    "command": "gst",
+    "finish-args": [
+        "--share=ipc",
+        "--socket=fallback-x11",
+        "--socket=wayland",
+        "--device=dri",
+        "--share=network",
+        "--talk-name=org.freedesktop.Flatpak",
+        "--filesystem=/sys:ro",
+        "--env=PATH=/usr/bin:/bin:/usr/sbin:/sbin:/app/bin:/app/sbin"
+    ],
+    "cleanup": [
+        "/include",
+        "/lib/pkgconfig",
+        "/man",
+        "/share/man",
+        "*.la",
+        "*.a"
+    ],
+    "modules": [
         {
-          "type": "git",
-          "url": "https://gitlab.com/leinardi/gst.git",
-          "tag": "0.7.7",
-          "commit": "6505ed33b69d6e521ba75941dbe0aeded2713a01"
+            "name": "lm-sensors",
+            "buildsystem": "simple",
+            "build-commands": [
+                "sed -i -e 's/ -g / -s /' Makefile",
+                "make -j $FLATPAK_BUILDER_N_JOBS",
+                "find . -type f | perl -lne 'print if -B and -x' | xargs strip",
+                "make install BUILD_STATIC_LIB=0 DEBUG=0 PREFIX=/ DESTDIR=$FLATPAK_DEST"
+            ],
+            "sources": [
+                {
+                    "type": "git",
+                    "url": "https://github.com/lm-sensors/lm-sensors.git",
+                    "tag": "V3-6-0",
+                    "commit": "1667b850a1ce38151dae17156276f981be6fb557"
+                }
+            ]
+        },
+        {
+            "name": "libaio",
+            "config-opts": [
+                "--buildtype=debugoptimized"
+            ],
+            "buildsystem": "simple",
+            "build-commands": [
+                "make prefix=$FLATPAK_DEST install"
+            ],
+            "sources": [
+                {
+                    "type": "archive",
+                    "url": "https://deb.debian.org/debian/pool/main/liba/libaio/libaio_0.3.113.orig.tar.gz",
+                    "mirror-urls": [
+                        "http://ftp.de.debian.org/debian/pool/main/liba/libaio/libaio_0.3.113.orig.tar.gz"
+                    ],
+                    "sha256": "2c44d1c5fd0d43752287c9ae1eb9c023f04ef848ea8d4aafa46e9aedb678200b"
+                }
+            ]
+        },
+        {
+            "name": "libbsd",
+            "sources": [
+                {
+                    "type": "git",
+                    "url": "https://gitlab.freedesktop.org/libbsd/libbsd.git",
+                    "tag": "0.10.0",
+                    "commit": "a11c98a6b5f57666260a5a4792404d81d59e418d"
+                }
+            ]
+        },
+        {
+            "name": "stress-ng",
+            "buildsystem": "simple",
+            "build-commands": [
+                "make -j $FLATPAK_BUILDER_N_JOBS",
+                "cp stress-ng $FLATPAK_DEST/bin/"
+            ],
+            "sources": [
+                {
+                    "type": "git",
+                    "url": "https://github.com/ColinIanKing/stress-ng.git",
+                    "tag": "V0.14.05",
+                    "commit": "dfc192c24690ee4fae948b8db67196f5670c44cc"
+                }
+            ]
+        },
+        "pypi-dependencies.json",
+        {
+            "name": "gst",
+            "buildsystem": "meson",
+            "config-opts": [
+                "--buildtype=release"
+            ],
+            "sources": [
+                {
+                    "type": "git",
+                    "url": "https://gitlab.com/leinardi/gst.git",
+                    "tag": "0.7.7",
+                    "commit": "6505ed33b69d6e521ba75941dbe0aeded2713a01"
+                }
+            ]
         }
-      ]
-    }
-  ]
+    ]
 }
