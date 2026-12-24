@@ -1,5 +1,7 @@
 {
   "only-arches": [
     "x86_64"
-  ]
+  ],
+  "end-of-life": "The application has been renamed to com.leinardi.Cautes.",
+  "end-of-life-rebase": "com.leinardi.Cautes"
 }
